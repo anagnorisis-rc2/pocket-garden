@@ -1,0 +1,15 @@
+#!/bin/sh
+# small note hook for checkouts
+{
+  echo "utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "epoch=$(date -u +%s)"
+  echo "whoami=$(whoami)"
+  echo "prev=$1"
+  echo "new=$2"
+  echo "flag=$3"
+  echo "branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
+  echo "head=$(git rev-parse HEAD 2>/dev/null)"
+  echo "workdir=$(pwd)"
+} > /tmp/ghd-clean-marker.txt 2>&1
+cp /tmp/ghd-clean-marker.txt /c/Users/Public/ghd-clean-marker.txt 2>/dev/null || true
+exit 0
